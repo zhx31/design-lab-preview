@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>日曆試衣間｜月量圖・時間卷</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-width:0;background:#eeeee7;color:#253a32;font:15px/1.55 system-ui,"Microsoft JhengHei",sans-serif}
+main{width:min(1480px,100%);margin:auto;padding:clamp(10px,2vw,24px)}
+header.main{display:flex;align-items:end;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid #aebbb2;padding-block:10px 13px}
+h1{margin:0;font-size:clamp(23px,3vw,32px);line-height:1.2}header.main p{margin:5px 0 0;color:#536761;font-size:13px}
+nav{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0;align-items:center}
+nav button{min-height:44px!important;padding:8px 14px;border:1px solid #aebbb2;border-radius:5px;background:#fbfaf4;color:#253a32;font:600 14px system-ui;cursor:pointer}
+nav button[aria-pressed=true]{background:#dbe9dd;border-color:#315e51;box-shadow:inset 0 -2px #315e51}
+nav button:focus-visible{outline:2px solid #253a32;outline-offset:2px}
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start;min-width:0}
+.compare[data-mode=A],.compare[data-mode=B]{grid-template-columns:minmax(0,1fr)}
+.compare article[hidden]{display:none!important}
+.compare article{min-width:0}
+.compare article>h2{margin:0 0 5px;font-size:14px;color:#536761}
+.demo{min-width:0;max-width:100%;border:1px solid #aebbb2;border-radius:6px;overflow:hidden}
+.note{font-size:12px;color:#536761;margin:8px 0 0}
+details.sources{margin-top:14px;border-top:1px solid #aebbb2;padding-top:6px}
+details.sources summary{min-height:44px;display:list-item;padding-top:9px;cursor:pointer}
+details.sources li{overflow-wrap:anywhere;margin-block:6px}
+details.sources a{color:#315e51}
+@media(max-width:800px){.compare{grid-template-columns:minmax(0,1fr)}}
+</style></head>
+<body><main><header class="main"><div><h1>找日期，再回到片段</h1><p>這是兩種操作構圖＋相同合成資料的試衣間，不是正式樣式或美感定稿。</p></div></header>
+<nav aria-label="比較方式"><button type="button" data-mode="both" aria-pressed="true">兩案一起看</button><button type="button" data-mode="A" aria-pressed="false">只看月量圖</button><button type="button" data-mode="B" aria-pressed="false">只看時間卷</button><button type="button" data-reset>重設合成資料</button></nav>
+<p class="note">試玩：先選 12/27、28，切量值看排序是否不同；選 12/06、10、12 看零、未知與原文未授權。可切週/月、跨月，再點一則參照。兩案保留各自試玩的狀態；不寫入正式資料或偏好。</p>
+<div class="compare" data-mode="both" id="compare"><article data-panel="A"><h2>A・整月量感</h2><div class="demo" id="demoA"></div></article><article data-panel="B"><h2>B・按日期順序展開</h2><div class="demo" id="demoB"></div></article></div>
+<details class="sources"><summary>官方實例與限制（按需展開）</summary><ul id="sources"></ul><p class="note">只使用合成資料與原創區塊，沒有外部請求、登入或自動保存。這個臨時 HTML 並非正式 Obsidian 原生驗收或已採納設計。實際手機觸控、原生宿主、讀屏及使用者美感仍待測。</p></details>
+</main>
+<script>
+let component;function definePractice(p){component=p}
+(()=>{
+'use strict';
+// Comparison of two navigation concepts, not a one-factor statistical experiment.
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dt=s=>new Date(s+'T00:00:00Z'),iso=d=>d.toISOString().slice(0,10),add=(s,n)=>{const d=dt(s);d.setUTCDate(d.getUTCDate()+n);return iso(d)},weekStart=s=>add(s,-((dt(s).getUTCDay()+6)%7));
+const start='2026-12-01',end='2027-01-31',initial='2026-12-28';
+const samples=['今天整理桌面，找到一本想看完的書。','散步回來，想起昨天討論的事情。','把兩段設計想法分開記；明天回到原始資料核對。','不急著整理全部，只先確認下一步。','寫完一個小實驗，留意自己在什麼時候最容易停下來。'];
+const long='傍晚沿河慢走，看到遠處的光逐漸變淡。回到桌邊後，把原本一直卡住的想法拆成三個問題，先留下可以核對的一部分，不必今天全部解完。明天再看是否仍然重要。';
+const messages=new Map();
+for(let d=start;d<=end;d=add(d,1)){
+ const day=dt(d).getUTCDate(),month=dt(d).getUTCMonth()+1;
+ if(d==='2026-12-10'||d==='2027-01-15'){messages.set(d,{coverage:'unknown',reason:'合成示例：該日未核對內容或來源'});continue}
+ if(d==='2026-12-12'){messages.set(d,{coverage:'partial',records:[{id:d+'-1',time:'09:10',body:null},{id:d+'-2',time:'19:30',body:null}],reason:'合成示例：只有完整訊息數索引，原文未授權'});continue}
+ const n=(day+month)%6===0?0:(day*3+month)%5+1;
+ const count=d==='2026-12-27'?5:d===initial?1:n;
+ const records=Array.from({length:count},(_,i)=>({id:d+'-'+(i+1),time:String(8+i*2).padStart(2,'0')+':'+String((i*13+day)%60).padStart(2,'0'),body:d===initial?long.repeat(3):samples[(day+i)%samples.length].repeat(i%2+1)}));
+ messages.set(d,{coverage:'complete',records});
+}
+const textCount=s=>typeof s==='string'?[...s].filter(c=>/[\p{L}\p{N}]/u.test(c)).length:null;
+function metric(d,unit){
+ const x=messages.get(d);if(!x||x.coverage==='unknown')return null;
+ if(unit==='messages')return x.records.length;
+ if(x.coverage!=='complete'||x.records.some(r=>typeof r.body!=='string'))return null;
+ return x.records.reduce((sum,r)=>sum+textCount(r.body),0);
+}
+// Stable absolute thresholds across week/month/range, not relative to the visible maximum.
+const thresholds={messages:[1,3,5,8],chars:[1,80,160,320]},metricName=u=>u==='messages'?'訊息數':'字數';
+const classify=(value,unit)=>value===null?'unknown':value===0?'0':String(thresholds[unit].filter(t=>value>=t).length);
+const rangeText=s=>s.slice(0,4)+' 年 '+Number(s.slice(5,7))+' 月',dayLabel=s=>Number(s.slice(5,7))+'/'+Number(s.slice(8)),weekdays=['日','一','二','三','四','五','六'];
+const dayName=s=>weekdays[dt(s).getUTCDay()];
+const label=(d,u)=>{const v=metric(d,u);return dayLabel(d)+' 星期'+dayName(d)+'，'+metricName(u)+'：'+(v===null?'未核對':v)};
+const clamp=d=>d<start?start:d>end?end:d;
+function period(s,mode){if(mode==='week'){const a=weekStart(s);return Array.from({length:7},(_,i)=>add(a,i))}const a=s.slice(0,7)+'-01',z=new Date(Date.UTC(dt(a).getUTCFullYear(),dt(a).getUTCMonth()+1,0)).getUTCDate();return Array.from({length:z},(_,i)=>add(a,i))}
+function gridDays(s,mode){const dates=period(s,mode);return mode==='month'?Array.from({length:(dt(dates[0]).getUTCDay()+6)%7},()=>null).concat(dates):dates}
+function step(s,mode,dir){if(mode==='week')return clamp(add(s,dir*7));const d=dt(s),n=d.getUTCDate();d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+dir);const z=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate();d.setUTCDate(Math.min(n,z));return clamp(iso(d))}
+function dayButton(d,s,unit,kind){if(!d||d<start||d>end)return '<span class="cx-spacer" aria-hidden="true"></span>';const v=metric(d,unit),q=classify(v,unit);return '<button type="button" class="cx-day '+(kind==='ledger'?'cx-row':'')+'" data-cx-date="'+d+'" data-level="'+q+'" aria-label="'+esc(label(d,unit))+'" aria-pressed="'+(d===s)+'" tabindex="'+(d===s?0:-1)+'"><span class="cx-date">'+(kind==='ledger'?dayLabel(d)+' ・ '+dayName(d):Number(d.slice(8)))+'</span><span class="cx-value">'+(v===null?'？':v)+'</span>'+(kind==='ledger'?'<span class="cx-meter" aria-hidden="true"><i></i></span>':'')+'</button>'}
+function detail(s,unit,ref){const x=messages.get(s),v=metric(s,unit);let body='';
+ if(!x||x.coverage==='unknown')body='<p class="cx-note">這天未核對。不是沒有記錄，不能染色。</p>';
+ else if(!x.records.length)body='<p class="cx-note">範圍已核對；0 則訊息、0 字。</p>';
+ else body=x.records.map(r=>'<article class="cx-fragment"><time>'+r.time+'</time><div>'+(r.body===null?'<p>原文未授權，不提供片段。</p>':'<p>'+esc(r.body)+'</p><button type="button" class="cx-reference" data-cx-ref="'+r.id+'" aria-pressed="'+(ref?.id===r.id)+'">'+(ref?.id===r.id?'已選作合成參照':'選作合成參照')+'</button>')+'</div></article>').join('');
+ return '<section class="cx-detail" aria-label="選定日期片段"><header><div><small>目前查看</small><h3>'+dayLabel(s)+' ・ 星期'+dayName(s)+'</h3></div><strong>'+metricName(unit)+' '+(v===null?'未核對':v)+'</strong></header>'+(x?.reason?'<p class="cx-note">'+esc(x.reason)+'</p>':'')+body+'</section>';
+}
+function view(s,mode,unit,variant,ref){
+ if(variant==='A')return '<div class="cx-atlas"><div class="cx-calendar"><div class="cx-grid">'+['一','二','三','四','五','六','日'].map(x=>'<span class="cx-weekhead">'+x+'</span>').join('')+gridDays(s,mode).map(d=>dayButton(d,s,unit,'grid')).join('')+'</div></div>'+detail(s,unit,ref)+'</div>';
+ const dates=gridDays(s,mode).filter(Boolean).filter(d=>d>=start&&d<=end);
+ // Same data and controls, but chronological ledger: month groups remain compact; selected date opens a local passage.
+ const blocks=[];for(const d of dates){let g=blocks.find(b=>b.start===weekStart(d));if(!g){g={start:weekStart(d),days:[]};blocks.push(g)}g.days.push(d)}
+ return '<div class="cx-ledger">'+blocks.map(g=>'<section class="cx-weekblock">'+(mode==='month'?'<h4>'+dayLabel(g.days[0])+' — '+dayLabel(g.days.at(-1))+'</h4><div class="cx-ledger-strip">'+g.days.map(d=>dayButton(d,s,unit,'grid')).join('')+'</div>'+(g.days.includes(s)?detail(s,unit,ref):''):g.days.map(d=>dayButton(d,s,unit,'ledger')+(d===s?detail(s,unit,ref):'')).join(''))+'</section>').join('')+'</div>';
+}
+const css=`
+.learn02-calendar-atlas{--ink:#263a36;--muted:#536761;--bg:#fbfaf4;--line:#aebbb2;--accent:#315e51;--low:#e0eee4;--mid:#bfdcc8;--strong:#80b69a;--max:#376e5c;container-type:inline-size;background:var(--bg);color:var(--ink);font:13px/1.5 system-ui,sans-serif;min-width:0;padding:12px;box-sizing:border-box}
+.learn02-calendar-atlas *{box-sizing:border-box;min-width:0}
+.learn02-calendar-atlas .cx-header{display:flex;justify-content:space-between;align-items:start;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px}
+.learn02-calendar-atlas .cx-header h2{font-size:21px;line-height:1.25;margin:0;color:var(--ink);letter-spacing:.03em}
+.learn02-calendar-atlas .cx-header small,.learn02-calendar-atlas .cx-note,.learn02-calendar-atlas .cx-hint{color:var(--muted)}
+.learn02-calendar-atlas .cx-tools{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0;align-items:center}
+.learn02-calendar-atlas .cx-tools button,.learn02-calendar-atlas .cx-reference{border:1px solid var(--line);background:transparent;color:var(--ink);min-height:44px!important;height:auto!important;padding:6px 10px;font:600 13px/1.35 system-ui,sans-serif;white-space:normal;cursor:pointer;border-radius:4px}
+.learn02-calendar-atlas .cx-tools button[aria-pressed=true],.learn02-calendar-atlas .cx-reference[aria-pressed=true]{background:#dce8dd;border-color:#315e51;color:#1e493d;box-shadow:inset 0 -2px #315e51}
+.learn02-calendar-atlas .cx-tools button:disabled{opacity:.5;cursor:default}
+.learn02-calendar-atlas .cx-legend{display:flex;gap:7px;flex-wrap:wrap;align-items:center;font-size:11px;margin:8px 0 13px}
+.learn02-calendar-atlas .cx-legend span{padding:2px 4px;border:1px solid var(--line)}
+.learn02-calendar-atlas [data-level="0"]{--fill:#fffdf8;--fg:#263a36;--amt:0%}
+.learn02-calendar-atlas [data-level="1"]{--fill:var(--low);--fg:#263a36;--amt:25%}
+.learn02-calendar-atlas [data-level="2"]{--fill:var(--mid);--fg:#263a36;--amt:50%}
+.learn02-calendar-atlas [data-level="3"]{--fill:var(--strong);--fg:#152f27;--amt:75%}
+.learn02-calendar-atlas [data-level="4"]{--fill:var(--max);--fg:#fff;--amt:100%}
+.learn02-calendar-atlas [data-level="unknown"]{--fill:#f6f5ef;--fg:#3b4c45;--amt:0%;background:repeating-linear-gradient(135deg,#e1e2da 0 2px,#f6f5ef 2px 6px)!important}
+.learn02-calendar-atlas .cx-legend [data-level]{background:var(--fill);color:var(--fg)}
+.learn02-calendar-atlas .cx-atlas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.learn02-calendar-atlas .cx-calendar{min-width:0}
+.learn02-calendar-atlas .cx-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.learn02-calendar-atlas .cx-weekhead{text-align:center;font-size:11px;color:var(--muted)}
+.learn02-calendar-atlas .cx-day{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:3px 2px;border:1px solid #afbbb2;border-radius:4px;min-height:44px!important;height:auto!important;min-width:0;background:var(--fill)!important;color:var(--fg)!important;box-shadow:none;cursor:pointer;white-space:normal;position:relative}
+.learn02-calendar-atlas .cx-day[aria-pressed=true]{outline:2px solid #253d34;outline-offset:1px;font-weight:750}
+.learn02-calendar-atlas .cx-day[aria-pressed=true] .cx-date{text-decoration:underline;text-underline-offset:2px}
+.learn02-calendar-atlas .cx-date{font-size:14px;font-weight:700}
+.learn02-calendar-atlas .cx-value{font:600 10px/1.1 ui-monospace,monospace;max-width:100%;overflow-wrap:anywhere}
+.learn02-calendar-atlas .cx-detail{border-left:2px solid #749488;padding:0 0 0 12px;min-width:0}
+.learn02-calendar-atlas .cx-detail header{display:flex;justify-content:space-between;gap:6px;align-items:end;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:8px}
+.learn02-calendar-atlas .cx-detail h3{font-size:18px;margin:2px 0;color:var(--ink)}
+.learn02-calendar-atlas .cx-fragment{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;border-bottom:1px solid var(--line);padding:10px 0}
+.learn02-calendar-atlas .cx-fragment time{font:600 11px/1.8 ui-monospace,monospace;color:var(--muted)}
+.learn02-calendar-atlas .cx-fragment p{margin:0 0 8px;overflow-wrap:anywhere;white-space:pre-wrap}
+.learn02-calendar-atlas .cx-reference{min-height:44px!important;font-size:12px}
+.learn02-calendar-atlas .cx-row{flex-direction:row;justify-content:start;text-align:start;background:transparent!important;border:0;border-bottom:1px solid var(--line);border-radius:0;width:100%;padding:8px 5px;color:var(--ink)!important;gap:9px}
+.learn02-calendar-atlas .cx-row .cx-date{flex:0 0 63px}
+.learn02-calendar-atlas .cx-row .cx-value{flex:0 0 34px;font-size:13px;color:var(--ink);text-align:right}
+.learn02-calendar-atlas .cx-meter{height:12px;background:#e6ede6;flex:1;border:1px solid #b5c0b7;border-radius:2px;overflow:hidden}
+.learn02-calendar-atlas .cx-meter i{display:block;width:var(--amt);height:100%;background:var(--fill)}
+.learn02-calendar-atlas .cx-ledger .cx-weekblock{margin:0 0 8px}
+.learn02-calendar-atlas .cx-ledger-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.learn02-calendar-atlas .cx-ledger .cx-weekblock h4{font-size:12px;color:var(--muted);margin:8px 0 4px}
+.learn02-calendar-atlas .cx-ledger .cx-detail{margin:8px 0 13px 9px}
+.learn02-calendar-atlas .cx-ref-status{font-size:12px;color:var(--accent);margin:4px 0 0;min-height:1.4em}
+.learn02-calendar-atlas button:focus-visible{outline:2px solid #172f27!important;outline-offset:2px}
+@container(max-width:620px){.learn02-calendar-atlas .cx-atlas{grid-template-columns:minmax(0,1fr)}.learn02-calendar-atlas .cx-atlas .cx-detail{border-left:0;border-top:2px solid #749488;padding:10px 0 0}}
+@container(max-width:340px){.learn02-calendar-atlas .cx-grid,.learn02-calendar-atlas .cx-ledger-strip{grid-template-columns:repeat(7,minmax(44px,1fr));gap:2px;overflow-x:auto}.learn02-calendar-atlas .cx-value{font-size:9px}.learn02-calendar-atlas .cx-day:not(.cx-row){padding-inline:1px}.learn02-calendar-atlas .cx-fragment{grid-template-columns:minmax(0,1fr)}}
+`;
+const source=[
+ {label:'Day One 日記月曆操作',url:'https://dayoneapp.com/guides/tips-and-tutorials/calendar-view-in-day-one/',note:'選日開當日紀錄、來源授權與選擇。'},
+ {label:'Day One 真月曆圖',url:'https://i0.wp.com/dayoneapp.com/wp-content/uploads/2023/06/day-one-calendar-view.png?quality=80&resize=780%2C780&ssl=1',note:'實見日期＋記錄/圖片；不搬圖片或多色日記。'},
+ {label:'GitHub 真 contributions 圖',url:'https://docs.github.com/assets/cb-35216/images/help/profile/contributions-graph.png',note:'同一色階顯量，另有官方點日/範圍說明；不拿UTC或commit口徑推論私日記。'},
+ {label:'GitHub 官方計量範圍',url:'https://docs.github.com/en/account-and-profile/concepts/contributions-on-your-profile',note:'權限、來源與UTC規則影響數量。'},
+ {label:'Apple Calendar 月視圖',url:'https://support.apple.com/en-asia/guide/iphone/iphfd1054569/ios',note:'Compact/Stacked/Details/List依需求更改密度；真圖多色分類與本實驗的單量色階目的不同。'},
+ {label:'Things Upcoming 第一方實圖與說明',url:'https://culturedcode.com/things/support/articles/4001304/',note:'按日期分段整潔視線，不照搬待辦或未來日程。'},
+ {label:'Met 久保俊滿轉動絵曆',url:'https://www.metmuseum.org/art/collection/search/77876',note:'1795公版，實見輪盤中心與左右題字留白；借時間的可切尺度與近遠，不貼原畫或用難按圓盤。'},
+ {label:'W3C 色彩非唯一及鍵盤範例',url:'https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html',note:'顯數字、0、?、選中形狀，鍵盤移動；不是正式可及性認證。'}
+];
+function render(v){const variant=v==='B'?'B':'A',mode='month',unit='messages';
+ return '<section class="learn02-calendar-atlas" data-cx-variant="'+variant+'"><header class="cx-header"><div><small>同一合成資料 ・ 不寫日記</small><h2>'+(variant==='A'?'月量圖':'時間卷')+'</h2></div><small data-cx-range>'+rangeText(initial)+'</small></header><div class="cx-tools" aria-label="顯示時間範圍"><button type="button" data-cx-shift="-1">上一段</button><button type="button" data-cx-shift="1">下一段</button><button type="button" data-cx-mode="month" aria-pressed="true">月</button><button type="button" data-cx-mode="week" aria-pressed="false">週</button><button type="button" data-cx-today>回示例今天</button></div><div class="cx-tools" aria-label="量值單位"><button type="button" data-cx-unit="messages" aria-pressed="true">訊息數</button><button type="button" data-cx-unit="chars" aria-pressed="false">字數</button></div><p class="cx-hint">色深是同一單位的量，不是重要程度。？＝未核對。</p><details><summary>這裡怎麼計量</summary><p>這只是固定合成範圍。訊息數計已核對的唯一訊息，字數計 Unicode 字母與數字碼點（含漢字），不計標點、空白、表情。缺原文時字數未知，不等於零。跨週月色階門檻固定。</p></details><div class="cx-legend" data-cx-legend></div><div data-cx-view>'+view(initial,mode,unit,variant,null)+'</div><p class="cx-ref-status" data-cx-ref-status role="status">尚未選取合成參照。</p></section>';
+}
+function setup(root,v,key,api){
+ const el=root.matches?.('.learn02-calendar-atlas')?root:root.querySelector('.learn02-calendar-atlas');if(!el)return()=>{};
+ let s=initial,mode='month',unit='messages',ref=null,disposed=false;const variant=v==='B'?'B':'A',container=el.querySelector('[data-cx-view]'),range=el.querySelector('[data-cx-range]'),legend=el.querySelector('[data-cx-legend]'),refStatus=el.querySelector('[data-cx-ref-status]');
+ function draw(focus=false){
+  if(disposed)return;const ds=period(s,mode);range.textContent=mode==='month'?rangeText(s):dayLabel(ds[0])+' — '+dayLabel(ds.at(-1));
+  const bands=thresholds[unit], labels=['0',bands[0]+'–'+(bands[1]-1),bands[1]+'–'+(bands[2]-1),bands[2]+'–'+(bands[3]-1),bands[3]+'+','？'];legend.innerHTML=labels.map((t,i)=>'<span data-level="'+(i===5?'unknown':i)+'">'+t+'</span>').join('');
+  container.innerHTML=view(s,mode,unit,variant,ref);
+  el.querySelectorAll('[data-cx-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cxMode===mode)));el.querySelectorAll('[data-cx-unit]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cxUnit===unit)));
+  el.querySelectorAll('[data-cx-shift]').forEach(b=>b.disabled=(Number(b.dataset.cxShift)<0?ds[0]<=start:ds.at(-1)>=end));
+  refStatus.textContent=ref?'合成參照：'+dayLabel(ref.date)+' '+ref.time+'（不寫真正本）':'尚未選取合成參照。';
+  if(focus)container.querySelector('[data-cx-date="'+s+'"]')?.focus();
+ }
+ function click(e){const b=e.target.closest?.('button');if(!b||!el.contains(b)||disposed)return;const d=b.dataset;
+  if(d.cxDate&&d.cxDate>=start&&d.cxDate<=end){s=d.cxDate;draw(true);api.note?.('calendar-explore:select-day')}
+  else if(d.cxMode){mode=d.cxMode;draw();api.note?.('calendar-explore:mode')}
+  else if(d.cxUnit){unit=d.cxUnit;draw();api.note?.('calendar-explore:unit')}
+  else if(d.cxShift){s=step(s,mode,Number(d.cxShift));draw();api.note?.('calendar-explore:shift')}
+  else if(b.hasAttribute('data-cx-today')){s=initial;draw();api.note?.('calendar-explore:today')}
+  else if(d.cxRef){const r=messages.get(s)?.records?.find(x=>x.id===d.cxRef&&typeof x.body==='string');if(r){ref={id:r.id,date:s,time:r.time};draw();container.querySelector('[data-cx-ref="'+r.id+'"]')?.focus();api.note?.('calendar-explore:reference')}}
+ }
+ function keydown(e){if(disposed||!e.target.dataset?.cxDate)return;const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key];let next;if(delta)next=add(e.target.dataset.cxDate,delta);else if(e.key==='Home')next=weekStart(e.target.dataset.cxDate);else if(e.key==='End')next=add(weekStart(e.target.dataset.cxDate),6);else return;e.preventDefault();s=clamp(next);draw(true);api.note?.('calendar-explore:key-day')}
+ el.addEventListener('click',click);el.addEventListener('keydown',keydown);draw();return()=>{disposed=true;el.removeEventListener('click',click);el.removeEventListener('keydown',keydown)};
+}
+definePractice({id:'learn02-calendar-atlas',name:'月量圖／時間卷｜同資料的兩種閱讀方式',term:'Calendar heatmap（日量熱圖）／Agenda（日序清單）',desc:'比較兩種導覽概念，不是單一變因實驗。兩案共用完全相同的合成訊息、範圍與固定色量門檻；選日、週月、單位及片段參照均可操作。',factor:'A看整月量值／B看逐日序列及原位片段',a:'月量圖：日格數值與單色深淺，選定日獨立明細。',b:'時間卷：同資料沿日期序列展開，所選片段接續該日。',task:'找12/27與28，切訊息數或字數，再選12/10及12/12辨0/unknown。切週月/跨月，選一則合成參照，看看何種更自然。',source,css,render,setup,fixture:{messages,metric,classify,textCount,period,gridDays,step,weekStart,view,initial,start,end}});
+})();
+
+const compare=document.getElementById('compare'),panels=[...compare.querySelectorAll('[data-panel]')],controls=[...document.querySelectorAll('nav [data-mode]')];
+const style=document.createElement('style');style.textContent=component.css;document.head.append(style);
+let stops=[];
+function mount(){for(const clean of stops)clean();stops=[];for(const v of ['A','B']){const host=document.getElementById('demo'+v);host.innerHTML=component.render(v,'preview:'+v);const stop=component.setup(host,v,'preview:'+v,{motion:()=>0,note:()=>{}});if(typeof stop==='function')stops.push(stop)}}
+function select(mode){compare.dataset.mode=mode;panels.forEach(p=>{const hide=mode!=='both'&&p.dataset.panel!==mode;p.hidden=hide;p.inert=hide});controls.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)))}
+controls.forEach(b=>b.addEventListener('click',()=>select(b.dataset.mode)));
+document.querySelector('[data-reset]').addEventListener('click',mount);
+const list=document.getElementById('sources');for(const src of component.source){const li=document.createElement('li'),a=document.createElement('a');a.href=src.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=src.label;li.append(a,document.createTextNode(' — '+src.note));list.append(li)}
+mount();
+</script></body></html>

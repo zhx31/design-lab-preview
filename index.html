@@ -1,0 +1,48 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>拾光・設計試驗室</title><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<style>
+:root{color-scheme:light;--paper:#f4f3ed;--ink:#20332d;--muted:#5d7068;--line:#ced5cd;--accent:#246354;--white:#fffefa}
+*{box-sizing:border-box} body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,"Microsoft JhengHei",sans-serif}button,input,select,textarea{font:inherit}button,a.btn{border:1px solid var(--line);background:var(--white);color:var(--ink);padding:10px 15px;border-radius:8px;cursor:pointer;text-decoration:none}button:hover,a.btn:hover{border-color:var(--accent)}:focus-visible{outline:3px solid #488d76;outline-offset:2px}header{padding:14px clamp(16px,4vw,58px);background:#20392f;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}.brand{font-size:21px;font-weight:800;letter-spacing:.08em}.tag{font-size:13px;color:#c9d8ce}
+main{max-width:1550px;margin:auto;padding:25px clamp(12px,3vw,38px)}h1{font-size:clamp(27px,3vw,38px);margin:0;line-height:1.2}h2{font-size:18px;margin:0 0 10px}p{margin:8px 0;color:var(--muted)}.top{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}.tabs{display:flex;flex-wrap:wrap;gap:9px;margin:18px 0}.tabs button[aria-selected=true]{background:var(--accent);color:white;border-color:var(--accent)}.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,320px);gap:16px;align-items:start}.panel{background:var(--white);border:1px solid var(--line);border-radius:14px;overflow:hidden}.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 16px;background:#fdfcf7;border-bottom:1px solid var(--line)}.bar span{font-size:13px;color:var(--muted)}iframe{width:100%;height:clamp(585px,78vh,1050px);border:0;display:block;background:#fff}.feedback{padding:18px;position:sticky;top:12px}.choices{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.choices button[aria-pressed=true]{border-color:var(--accent);background:#e4f1e8;box-shadow:inset 0 0 0 1px var(--accent)}textarea{width:100%;min-height:155px;border:1px solid #becdc4;border-radius:8px;padding:12px;background:#fff;color:var(--ink);resize:vertical}label{font-weight:700;font-size:14px;display:block;margin:14px 0 5px}.primary{background:var(--accent);color:#fff;border-color:var(--accent);width:100%;margin-top:10px}.secondary{width:100%;margin-top:8px}.notice{padding:10px 12px;background:#eff3eb;border-radius:8px;font-size:13px;margin:12px 0 0;color:#3f594e}.small{font-size:13px}.status{margin-top:8px;min-height:24px;color:var(--accent);font-weight:650}.history{margin-top:18px}details summary{cursor:pointer}.list{display:grid;gap:8px}.empty{padding:12px}.record{border-top:1px solid var(--line);padding:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}.record strong{font-size:14px}.record span{font-size:12px;color:var(--muted)}@media(max-width:950px){.stage{grid-template-columns:1fr}.feedback{position:static}iframe{height:650px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+<header><div class="brand">拾光・設計試驗室</div><div class="tag">一個入口，反覆試玩與回饋｜合成資料</div></header>
+<main>
+<div class="top"><div><h1>先體驗，再說哪裡不對。</h1><p>這些是獨立候選方案，不改動正式 Obsidian。切換看看，回饋會帶上方案與版本。</p></div><button id="reset">重開目前樣品</button></div>
+<nav class="tabs" id="tabs" role="tablist" aria-label="樣品"></nav>
+<div class="stage">
+<section class="panel"><div class="bar"><div><strong id="demoTitle"></strong> <span id="demoVersion"></span></div><a class="btn" id="full" target="_blank" rel="noopener noreferrer">獨立開啟</a></div><iframe id="demo" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" title="互動設計候選"></iframe></section>
+<aside class="panel feedback"><h2>這個方案給你的感覺？</h2><p class="small">可以先選，再補具體原因。不要輸入日記、密碼或其他私人資料。</p><div class="choices" id="choices"><button aria-pressed="false">喜歡</button><button aria-pressed="false">不喜歡</button><button aria-pressed="false">可以改</button><button aria-pressed="false">有問題</button></div>
+<label for="variant">哪個元件／方案（選填）</label><input id="variant" placeholder="例：月量圖、A、日曆" maxlength="100" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px">
+<label for="note">你的回饋</label><textarea id="note" maxlength="5000" placeholder="哪裡舒服？哪裡讓你不想用？"></textarea>
+<button class="primary" id="send">帶回饋到私人 GitHub</button><button class="secondary" id="copy">複製這筆回饋</button>
+<div class="notice">草稿存在本裝置；真正送出由 GitHub 私人議題頁的「Submit new issue」完成。網站不收集 token，不會把文字公開提交。</div><div class="status" id="status" role="status"></div>
+<details class="history"><summary>本裝置草稿紀錄</summary><div class="list" id="records"></div><button class="secondary" id="export">匯出目前紀錄 JSON</button></details>
+</aside></div>
+</main>
+<script>
+const demos=[
+ {id:'calendar',title:'01・日曆與時間卷',v:'候選 2026-12-29',src:'calendar.html'},
+ {id:'quote',title:'02・每日一句三式',v:'候選 2026-12-29',src:'quote.html'},
+ {id:'workflow',title:'03・跨頁回看與創作',v:'候選 2026-12-29',src:'workflow.html'}
+];
+// This endpoint must refer to the verified private feedback repository only.
+const repoKey='shiguang-design-feedback-repo-v1';
+const repoOK=s=>/^[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+$/.test(s||'')&&!s.includes('..');
+let feedbackRepo='';
+try{const fromLink=new URLSearchParams(location.hash.slice(1)).get('feedback');if(repoOK(fromLink)){feedbackRepo=fromLink;localStorage.setItem(repoKey,fromLink);history.replaceState(null,'',location.pathname+location.search)}else{const saved=localStorage.getItem(repoKey);if(repoOK(saved))feedbackRepo=saved}}catch{}
+const el=id=>document.getElementById(id),key='shiguang-design-drafts-v1';
+let current=demos[0],mood='',drafts={};try{drafts=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{}
+function sync(){drafts[current.id]={id:current.id,version:current.v,mood,variant:el('variant').value,note:el('note').value,updated:new Date().toISOString()};try{localStorage.setItem(key,JSON.stringify(drafts))}catch{el('status').textContent='瀏覽器不允許保存草稿，請先複製。'} renderHistory()}
+function renderHistory(){el('records').replaceChildren();Object.values(drafts).filter(x=>x.note||x.mood||x.variant).forEach(x=>{let d=document.createElement('div');d.className='record';let a=document.createElement('strong');a.textContent=demos.find(y=>y.id===x.id)?.title||x.id;let b=document.createElement('p');b.textContent=[x.mood,x.variant,x.note].filter(Boolean).join('｜');let t=document.createElement('span');t.textContent='本機草稿 · '+new Date(x.updated).toLocaleString();d.append(a,b,t);el('records').append(d)});if(!el('records').children.length){let d=document.createElement('p');d.textContent='目前沒有草稿。';el('records').append(d)}}
+function choose(x){if(current!==x)sync();current=x;el('demoTitle').textContent=x.title;el('demoVersion').textContent=x.v;el('demo').src=x.src;el('full').href=x.src;let d=drafts[x.id]||{};mood=d.mood||'';el('variant').value=d.variant||'';el('note').value=d.note||'';el('status').textContent='';document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.id===x.id)));document.querySelectorAll('#choices button').forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===mood)));renderHistory()}
+demos.forEach(x=>{let b=document.createElement('button');b.type='button';b.dataset.id=x.id;b.setAttribute('role','tab');b.textContent=x.title;b.onclick=()=>choose(x);el('tabs').append(b)});
+for(let b of el('choices').querySelectorAll('button'))b.onclick=()=>{mood=mood===b.textContent?'':b.textContent;el('choices').querySelectorAll('button').forEach(c=>c.setAttribute('aria-pressed',String(c.textContent===mood)));sync()};
+el('note').addEventListener('input',sync);el('variant').addEventListener('input',sync);
+el('reset').onclick=()=>{el('demo').src=current.src;el('status').textContent='樣品已重開；回饋草稿保留。'};
+function body(){return ['## 樣品',current.title,current.v,'元件／方案：'+(el('variant').value||'未指定'),'評價：'+(mood||'未選'),'## 具體回饋',el('note').value||'（無補充）','記錄時間：'+new Date().toISOString()].join('\n\n')}
+function ready(){return !!(mood||el('variant').value.trim()||el('note').value.trim())}
+el('send').onclick=()=>{if(!ready()){el('status').textContent='請先選一項感受或寫回饋。';return}sync();if(!repoOK(feedbackRepo)){el('status').textContent='私人回饋庫還未連接。草稿已保留，可先複製。';return}let params=new URLSearchParams({title:'[設計回饋] '+current.title+' '+(mood||''),body:body()});let u='https://github.com/'+feedbackRepo+'/issues/new?'+params;window.open(u,'_blank','noopener,noreferrer');el('status').textContent='已開私人議題草稿；按 Submit new issue 才算正式儲存。'};
+el('copy').onclick=async()=>{if(!ready())return;sync();try{await navigator.clipboard.writeText(body());el('status').textContent='已複製完整回饋（尚未提交 GitHub）。'}catch{el('status').textContent='無法複製，請用匯出。'}};
+el('export').onclick=()=>{const b=new Blob([JSON.stringify(drafts,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='design-feedback-drafts.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+choose(current);if(feedbackRepo){let n=document.createElement('p');n.className='small';n.textContent='回饋目的地：'+feedbackRepo+'（請確認 GitHub 議題庫標示 Private）';el('status').before(n)}
+</script></html>
